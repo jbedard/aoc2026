@@ -44,5 +44,23 @@ func main() {
 		}
 	}
 
-	fmt.Printf("%v\n\n%v\n%v\n", rcounts, maxes, maxes[0]*maxes[1]*maxes[2])
+	min := 0
+	mins := []int{}
+	for {
+		nums, exists := rcounts[min]
+		if exists {
+			for _, n := range nums {
+				mins = append(mins, n)
+				if len(mins) == 3 {
+					break
+				}
+			}
+		}
+		min++
+		if len(mins) == 3 || min == max {
+			break
+		}
+	}
+
+	fmt.Printf("%v\n\nmaxes: %v: %v\nmins: %v: %v\n", rcounts, maxes, maxes[0]*maxes[1]*maxes[2], mins, mins[0]*mins[1]*mins[2])
 }
