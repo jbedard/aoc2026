@@ -6,5 +6,9 @@ import (
 )
 
 func ReadLines(content string) iter.Seq[string] {
-	return strings.SplitSeq(strings.Trim(content, "\n"), "\n")
+	return strings.Lines(strings.Trim(content, "\n"))
+}
+
+func ReadChars(content string) iter.Seq[string] {
+	return strings.SplitSeq(strings.Trim(content, "\n"), "")
 }
