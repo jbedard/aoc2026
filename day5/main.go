@@ -65,6 +65,7 @@ func (b Bksp) Apply(x int) int {
 
 func main() {
 	fmt.Printf("Part1: %v\n", part1(content))
+	fmt.Printf("Part2: %v\n", part2(content))
 }
 
 func parseOps(content string) []Op {
@@ -133,5 +134,45 @@ func part1_recurse(values map[int]bool, ops []Op, current int, depth int) {
 
 	for _, op := range ops {
 		part1_recurse(values, ops, op.Apply(current), depth+1)
+	}
+}
+
+func part2(content string) int {
+	values := map[int]map[int]bool{}
+
+	ops := parseOps(content)
+
+	part2_recurse(values, ops, 0)
+
+	s := 0
+	for v := range values {
+		if v < 10000 {
+			s += v
+		}
+	}
+	return s
+}
+
+func part2_recurse(values map[int]map[int]bool, ops []Op, current int) {
+	// Record the fact that we've seen this value
+	if _, ok := values[current]; !ok {
+		values[current] = map[int]bool{}
+	}
+
+	for opI, op := range ops {
+		// Do not perform the same operation on the same number multiple times
+		if _, ok := values[current][opI]; ok {
+			continue
+		}
+		values[current][opI] = true
+
+		next := op.Apply(current)
+
+		// Do not continue if reaching >4 digits
+		if next >= 10000 {
+			continue
+		}
+
+		part2_recurse(values, ops, next)
 	}
 }

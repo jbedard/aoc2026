@@ -99,3 +99,12 @@ func TestPart1_Example(t *testing.T) {
 		t.Errorf("Expected %v, got %v", expected, result)
 	}
 }
+
+func TestPart2_Example(t *testing.T) {
+	content := `[9] [*9] [/2] [1->9] [oct] [bksp]`
+	expected := 35332647
+	result := part2(content)
+	if result != expected {
+		t.Errorf("Expected %v, got %v", expected, result)
+	}
+}
