@@ -11,61 +11,55 @@ import (
 //go:embed input.txt
 var content string
 
-var TYPES = []rune{'o', 'v', 'r', 'y', 'g', 'b'}
-
 func main() {
 	fmt.Printf("Part1: %v\n", part1(content))
-}
-
-func match(line, pattern string) bool {
-	for i := 0; i < len(line); i++ {
-		if line[i] == '?' {
-			continue
-		}
-
-		if line[i] != pattern[i%len(pattern)] {
-			return false
-		}
-	}
-	return true
+	fmt.Printf("Part2: %v\n", part2(content))
 }
 
 func findMatch(line string) string {
-	return findMatch2(line, []rune{}, 0)
-}
+	// try every possible pattern length
+	for rl := 1; rl <= len(line); rl++ {
+		vars := make([]rune, rl)
 
-func findMatch2(line string, m []rune, i int) string {
-	for ; i < len(line); i++ {
-		if line[i] != '?' {
-			m = append(m, rune(line[i]))
-
-			pat := string(m)
-			if match(line, pat) {
-				return pat
-			}
-		} else {
-			best := ""
-
-			for _, p := range TYPES {
-				pm := m[0:]
-				pm = append(pm, p)
-
-				if match(line, string(pm)) {
-					if best == "" || len(string(pm)) < len(best) {
-						best = string(pm)
-						break
+		mismatch := false
+		for i := 0; i < len(line) && !mismatch; i += rl {
+			for j := 0; j < rl && i+j < len(line) && !mismatch; j++ {
+				// ? in the pattern can match anything
+				if line[j] == '?' && line[i+j] != '?' {
+					if vars[j] == 0 {
+						vars[j] = rune(line[i+j])
+					} else if vars[j] != rune(line[i+j]) {
+						mismatch = true
 					}
-				} else {
-					if m := findMatch2(line, pm, i+1); m != "" && (best == "" || len(m) < len(best)) {
-						best = m
+				} else if line[j] != '?' && line[i+j] == '?' {
+					if vars[j] == 0 {
+						vars[j] = rune(line[j])
+					} else if vars[j] != rune(line[j]) {
+						mismatch = true
 					}
+				} else if line[j] != line[i+j] {
+					mismatch = true
+				} else if line[j] != '?' {
+					vars[j] = rune(line[j])
 				}
 			}
-
-			return best
 		}
+
+		if mismatch {
+			continue
+		}
+
+		// Default ? to 'o' if not set
+		for i := 0; i < rl; i++ {
+			if vars[i] == 0 {
+				vars[i] = 'o'
+			}
+		}
+
+		return string(vars)
 	}
-	return string(m)
+
+	panic("no match found")
 }
 
 func part1(content string) int {
@@ -76,4 +70,8 @@ func part1(content string) int {
 	}
 
 	return r
+}
+
+func part2(content string) int {
+	return len(findMatch(strings.ReplaceAll(content, "\n", "")))
 }
